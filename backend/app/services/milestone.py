@@ -46,19 +46,21 @@ class MilestoneService(BaseModuleService):
         rows.append(entry)
         return entry, []
 
-    def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
-        entry = store.find(self.MODULE, entry_id)
-        if entry is None:
-            return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
-        target = self.ACTION_RULES.get(action)
-        if target is None:
-            return None, f"动作「{action}」不属于{self.MODULE}可执行范围"
+    def apply_transition(
+        self, entry: dict[str, Any], action: str, target: str
+    ) -> dict[str, Any]:
+        # 节点计划保留原写法：转换只更新状态与待处理，异常标记由偏差计算决定。
+        entry["status"] = target
+        entry["pending"] = target not in ("已确认", self.STATUS_ORDER[-1])
+        return entry
+
+    def check_transition(
+        self, entry: dict[str, Any], action: str, target: str
+    ) -> str | None:
         if target == "已确认":
             deviation = self._calc_deviation(
                 str(entry.get("计划日期", "")), str(entry.get("实际日期", ""))
             )
             entry["偏差天数"] = deviation
             entry["abnormal"] = deviation > 0
-        entry["status"] = target
-        entry["pending"] = target not in ("已确认", self.STATUS_ORDER[-1])
-        return entry, f"{self.ENTITY}已{action}"
+        return None

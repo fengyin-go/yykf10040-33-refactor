@@ -32,6 +32,28 @@ class Store:
 
     @contextmanager
     def edit(self, module):
+        active = self.active.get()
+        if active is not None:
+            # 嵌套写：复用外层连接，用保存点隔离子模块的提交与回滚。
+            db, outer_module, _ = active
+            records = self.read(db, module)
+            token = self.active.set((db, module, records))
+            try:
+                db.execute("SAVEPOINT workbench_nested")
+                yield
+                db.execute("RELEASE SAVEPOINT workbench_nested")
+                # 嵌套模块的修改通过同一连接写回，随外层事务一起提交。
+                db.execute(
+                    "UPDATE modules SET records=? WHERE name=?",
+                    (json.dumps(records, ensure_ascii=False), module),
+                )
+            except Exception:
+                db.execute("ROLLBACK TO SAVEPOINT workbench_nested")
+                db.execute("RELEASE SAVEPOINT workbench_nested")
+                raise
+            finally:
+                self.active.reset(token)
+            return
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             records = self.read(db, module)

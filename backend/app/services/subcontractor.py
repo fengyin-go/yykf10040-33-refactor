@@ -8,7 +8,6 @@ class SubcontractorService(BaseModuleService):
     MODULE = "subcontractor"
     ENTITY = "分包管理"
     OPERATION_TERM = "确认分包"
-    ACTION_HOLD = None
     LIST_FIELDS = ["分包单位", "承包范围", "进场日期", "合同编号", "登记编号", "负责人", "附注"]
     REQUIRED_FIELDS = ["分包单位", "承包范围", "进场日期"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]

@@ -8,7 +8,6 @@ class FormworkService(BaseModuleService):
     MODULE = "formwork"
     ENTITY = "模板拆除"
     OPERATION_TERM = "确认拆除"
-    ACTION_HOLD = None
     LIST_FIELDS = ["拆除部位", "浇筑日期", "养护天数", "拆除结果", "登记编号", "负责人", "附注"]
     REQUIRED_FIELDS = ["拆除部位", "浇筑日期", "养护天数"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]

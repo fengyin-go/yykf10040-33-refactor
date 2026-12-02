@@ -8,7 +8,6 @@ class WorkerService(BaseModuleService):
     MODULE = "worker"
     ENTITY = "班组"
     OPERATION_TERM = "确认班组"
-    ACTION_HOLD = None
     LIST_FIELDS = ["班组名称", "值班日期", "出勤人数", "工作内容", "登记编号", "负责人", "附注"]
     REQUIRED_FIELDS = ["班组名称", "值班日期", "出勤人数"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]

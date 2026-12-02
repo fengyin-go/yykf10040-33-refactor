@@ -8,7 +8,6 @@ class WaterStopService(BaseModuleService):
     MODULE = "water_stop"
     ENTITY = "止水节点"
     OPERATION_TERM = "确认止水"
-    ACTION_HOLD = None
     LIST_FIELDS = ["节点部位", "止水材料", "施工日期", "闭水结果", "登记编号", "负责人", "附注"]
     REQUIRED_FIELDS = ["节点部位", "止水材料", "施工日期"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]

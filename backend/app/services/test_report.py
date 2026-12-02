@@ -8,7 +8,6 @@ class TestReportService(BaseModuleService):
     MODULE = "test_report"
     ENTITY = "检测报告"
     OPERATION_TERM = "提交报告"
-    ACTION_HOLD = None
     LIST_FIELDS = ["报告编号", "检测项目", "检测结果", "检测日期", "登记编号", "负责人", "附注"]
     REQUIRED_FIELDS = ["报告编号", "检测项目", "检测结果"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]

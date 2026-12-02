@@ -1,6 +1,12 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  ActionResult,
+  EntryRow,
+  OverviewResult,
+  PageResult,
+  ReviewPackageResult,
+} from '@/data/types'
 
 export { moduleMeta }
 
@@ -66,5 +72,33 @@ export async function downloadEntries(
 export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
+  return await response.json()
+}
+
+export async function submitSiteSignoff(
+  id: number,
+  values: Record<string, string | number>,
+): Promise<ActionResult> {
+  const response = await request(`/api/rectify/${id}/site-signoff`, {
+    method: 'POST',
+    body: JSON.stringify({ values }),
+  })
+  return await response.json()
+}
+
+export async function fetchReviewPackage(id: number): Promise<ReviewPackageResult> {
+  const response = await request(`/api/rectify/${id}/review-package`)
+  if (!response.ok) throw new Error('整改核对清单读取失败')
+  return await response.json()
+}
+
+export async function confirmAfterReinspection(
+  id: number,
+  newInspectionId: number,
+): Promise<ActionResult> {
+  const response = await request(`/api/rectify/${id}/reinspection-confirm`, {
+    method: 'POST',
+    body: JSON.stringify({ values: { 新验收id: newInspectionId } }),
+  })
   return await response.json()
 }

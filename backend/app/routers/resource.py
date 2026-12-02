@@ -96,3 +96,29 @@ def run_action(module: str, entry_id: int, payload: ActionPayload) -> ActionResu
     service = require_service(module)
     entry, message = service.run_action(entry_id, payload.action.strip())
     return ActionResult(ok=entry is not None, message=message, entry=entry)
+
+
+@router.post("/rectify/{entry_id}/site-signoff", response_model=ActionResult)
+def submit_site_signoff(entry_id: int, payload: EntryPayload) -> ActionResult:
+    """整改现场签认：班组在现场实际补证后录入，重复提交幂等。"""
+    service = require_service("rectify")
+    entry, message = service.submit_site_signoff(entry_id, payload.values)
+    return ActionResult(ok=entry is not None, message=message, entry=entry)
+
+
+@router.get("/rectify/{entry_id}/review-package", response_model=dict)
+def review_package(entry_id: int) -> dict[str, Any]:
+    """打开整改核对：现有签认证据、需要重新验收的项、待补材料。"""
+    service = require_service("rectify")
+    package, message = service.review_package(entry_id)
+    if package is None:
+        raise HTTPException(status_code=404, detail=message)
+    return {"ok": True, "message": message, "package": package}
+
+
+@router.post("/rectify/{entry_id}/reinspection-confirm", response_model=ActionResult)
+def confirm_after_reinspection(entry_id: int, payload: EntryPayload) -> ActionResult:
+    """工序重验通过后，凭新验收依据确认同一整改。"""
+    service = require_service("rectify")
+    entry, message = service.confirm_after_reinspection(entry_id, payload.values)
+    return ActionResult(ok=entry is not None, message=message, entry=entry)

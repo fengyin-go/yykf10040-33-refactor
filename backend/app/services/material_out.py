@@ -55,21 +55,15 @@ class MaterialOutService(BaseModuleService):
         rows.append(entry)
         return entry, []
 
-    def _run_action(self, entry_id: int, action: str) -> tuple[dict[str, Any] | None, str]:
-        entry = store.find(self.MODULE, entry_id)
-        if entry is None:
-            return None, f"{self.ENTITY} {entry_id} 不存在或已归档"
-        target = self.ACTION_RULES.get(action)
-        if target is None:
-            return None, f"动作「{action}」不属于{self.MODULE}可执行范围"
-        if target == "已确认":
-            self._creating_id = entry_id
-            available = self.available_quantity(entry.get("材料名称", ""))
-            self._creating_id = None
-            out_qty = int(entry.get("退场数量", 0))
-            if out_qty > available:
-                return None, f"退场量 {out_qty} 超过可用量 {available}，无法确认退场"
-        entry["status"] = target
-        entry["pending"] = target not in ("已确认", self.STATUS_ORDER[-1])
-        entry["abnormal"] = action in self.NEGATIVE_ACTIONS
-        return entry, f"{self.ENTITY}已{action}"
+    def check_transition(
+        self, entry: dict[str, Any], action: str, target: str
+    ) -> str | None:
+        if target != "已确认":
+            return None
+        self._creating_id = entry["id"]
+        available = self.available_quantity(entry.get("材料名称", ""))
+        self._creating_id = None
+        out_qty = int(entry.get("退场数量", 0))
+        if out_qty > available:
+            return f"退场量 {out_qty} 超过可用量 {available}，无法确认退场"
+        return None

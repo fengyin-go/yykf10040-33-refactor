@@ -8,7 +8,6 @@ class DailyLogService(BaseModuleService):
     MODULE = "daily_log"
     ENTITY = "日志"
     OPERATION_TERM = "提交日志"
-    ACTION_HOLD = None
     LIST_FIELDS = ["施工日期", "施工部位", "作业内容", "施工条件", "登记编号", "负责人", "附注"]
     REQUIRED_FIELDS = ["施工日期", "施工部位", "作业内容"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]

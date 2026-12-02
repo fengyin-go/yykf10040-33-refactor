@@ -8,7 +8,6 @@ class EquipmentService(BaseModuleService):
     MODULE = "equipment"
     ENTITY = "设备"
     OPERATION_TERM = "确认调度"
-    ACTION_HOLD = None
     LIST_FIELDS = ["设备名称", "设备型号", "调度时间", "操作人员", "登记编号", "负责人", "附注"]
     REQUIRED_FIELDS = ["设备名称", "设备型号", "调度时间"]
     STATUS_ORDER = ["草稿", "待确认", "已确认", "已撤回"]
